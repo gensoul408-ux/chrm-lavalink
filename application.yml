@@ -1,17 +1,4 @@
-# A stock Lavalink v4 config. No script runs: Lavalink reads this file, downloads
-# LavaSrc itself on start, and finds soundy in plugins/ (the image puts it there,
-# because soundy is not on a maven that lavalink can download from).
-#
-# soundcloud is the source we search, and it needs no key. Lavalink's own
-# soundcloud source is OFF: soundcloud now streams only a format that source
-# cannot read ("did not detect any supported formats"), and soundy reads it.
-# Soundy answers `scsearch:` and soundcloud links. deezer is off: it needs the
-# arl cookie of a logged-in deezer account, and that cookie is HttpOnly, so
-# javascript cannot read it -- only a browser's devtools can. See the README if
-# you get one. youtube is off and not installed.
 server:
-  # Railway's edge ends https on 443 and forwards here. A plain server of your
-  # own usually uses 2333 instead; see the README.
   port: 10000
   address: 0.0.0.0
 lavalink:
@@ -19,16 +6,10 @@ lavalink:
   plugins:
     - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
       repository: "https://maven.lavalink.dev/releases"
-    # soundy is NOT listed here: it is not on maven. The Dockerfile copies
-    # soundy-plugin-1.1.1.jar into plugins/ instead. Do not add it back: the
-    # download fails with 404 and the plugin never loads.
+    - dependency: "dev.lavalink.youtube:youtube-plugin:2.0.0-rc.1"
+      repository: "https://maven.lavalink.dev/releases"
   server:
     password: "chrmlavalink"
-    # The node gives up on a voice join after this long, and answers the bot
-    # with 500 "Failed to connect to voice server". The stock 3s is short for a
-    # cold start. Note that a host which drops UDP (Render) fails here at any
-    # timeout: the account joins the channel with no audio and discord marks it
-    # with a warning icon. Use a host that keeps UDP.
     timeouts:
       connectTimeoutMs: 15000
     sources:
@@ -41,15 +22,12 @@ lavalink:
       http: true
       local: false
 plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
   soundy:
     enabled: true
   lavasrc:
-    # No scsearch here on purpose: soundcloud search belongs to soundy. The
-    # plugin's scsearch provider was the one that failed now and then with
-    # "something went wrong while looking up the track". Lavasrc stays installed
-    # only for deezer, so add its lines back when you turn deezer on:
-    #   - "dzsearch:%QUERY%"
-    #   - "dzisrc:%ISRC%"
     providers: []
     sources:
       spotify: false
@@ -62,10 +40,6 @@ plugins:
       qobuz: false
       jiosaavn: false
       ytdlp: false
-    # deezer, when you have an arl (the master key is a public constant):
-    # deezer:
-    #   arl: "paste the arl cookie here"
-    #   masterDecryptionKey: "g4el58wc0zvf9na1"
 logging:
   level:
     root: INFO
