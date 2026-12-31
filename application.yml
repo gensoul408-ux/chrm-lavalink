@@ -25,6 +25,8 @@ plugins:
   youtube:
     enabled: true
     allowSearch: true
+    remoteCipher:
+      url: "https://cipher.kikkia.dev/"
   soundy:
     enabled: true
   lavasrc:
